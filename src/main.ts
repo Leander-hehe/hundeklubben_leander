@@ -1,16 +1,21 @@
 import './style.css'
 
-// Import the functions you need from the SDKs you need
+// Import functions
 import { initializeApp } from "firebase/app";
 import {
     getAuth,
     createUserWithEmailAndPassword,
-    signInWithEmailAndPassword
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
 } from "firebase/auth";
+
+import { 
+    getFirestore
+} from "firebase/firestore";
+
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
-
-import { getFirestore, addDoc, collection } from "firebase/firestore";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -30,7 +35,6 @@ const app = initializeApp(firebaseConfig);
 // Initialize Cloud Firestore and get a reference to the service
 const db = getFirestore(app);
 
-
 const auth = getAuth(app);
 
 /* === UI - Elementer */
@@ -40,16 +44,33 @@ const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
+const signOutBtn = document.querySelector<HTMLButtonElement>("#sign-out-btn")
+
 
 
 /* === Event listeners */
 signInBtn?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
+signOutBtn?.addEventListener("click", authSignOutWithEmail)
+
+
 
 
 
 /* === Run code */
-showLoggedOutView()
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    // User is signed in, see docs for a list of available properties
+    // https://firebase.google.com/docs/reference/js/auth.user
+    showLoggedInView()
+  } else {
+    // User is signed out
+    showLoggedOutView()
+  }
+});
+
+
+
 
 
 /* === Functions */
@@ -66,10 +87,11 @@ function authSignInWithEmail() {
             showLoggedInView()
         })
         .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
+            console.error(error.message)
         });
 }
+
+
 
 function authRegisterWithEmail() {
 
@@ -80,18 +102,23 @@ function authRegisterWithEmail() {
         .then((userCredential) => {
             // Signed up 
             const user = userCredential.user;
-            // ...
         })
         .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            // ..
+            console.error(error.message)
         });
 
     emailInput.value = ""
     passwordInput.value = ""
 }
 
+
+function authSignOutWithEmail() {
+    signOut(auth).then(() => {
+    // Sign-out successful.
+    }).catch((error) => {
+        console.error(error);
+    });
+}
 
 
 
@@ -113,23 +140,3 @@ function showLoggedOutView() {
 }
 
 
-const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp");
-const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp");
-const noOfDogsInp = document.querySelector<HTMLInputElement>("#no-of-dogs-inp");
-const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn");
-
-addToDbBtn?.addEventListener("click", addToDb)
-
-
-async function addToDb() {
-    alert("click")
-    const firstName: string = firstNameInp.value;
-    const lastName: string = lastNameInp.value;
-    const noOfDogs: number = Number(noOfDogsInp.value);
-
-    await addDoc(collection(db, "users"), {
-        firstName: firstName,
-        lastName: lastName,
-        noOfDogs: noOfDogs
-    });
-}

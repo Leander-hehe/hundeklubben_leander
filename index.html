@@ -7,6 +7,8 @@
     <title>Firebase authentication</title>
   </head>
   <body>
+
+
     <section id="logged-out-view">
       <div class="login-form">
         <label for="email-input">E-post:</label><br>
@@ -17,18 +19,19 @@
         <input type="password" name="password-input" id="password-input">
         <br>
 
-        <button id="sign-in-btn">Logg inn</button> <button id="register-btn">Registrer deg</button>
-
+        <button id="sign-in-btn">Logg inn</button>
+        <button id="register-btn">Registrer deg</button>
       </div>
-
-
     </section>
+
+
 
     <section id="logged-in-view">
       <h1>Du er logget inn!</h1>
-
-
+      <button id="sign-out-btn">Logg ut</button>
     </section>
+
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
