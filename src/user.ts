@@ -13,7 +13,8 @@ import {
     doc,
     getDoc,
     addDoc,
-    collection
+    collection,
+    getDocs
 } from "firebase/firestore";
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -48,7 +49,7 @@ const dogNameInput = document.querySelector<HTMLInputElement>("#dog-name-input")
 const dogAgeInput = document.querySelector<HTMLInputElement>("#dog-age-input")
 const dogBreedInput = document.querySelector<HTMLInputElement>("#dog-breed-input")
 const addDogBtn = document.querySelector<HTMLButtonElement>("#add-dog-btn")
-
+const dogsList = document.querySelector<HTMLUListElement>("#dogs-list")
 
 
 /* === Event listeners */
@@ -62,6 +63,7 @@ onAuthStateChanged(auth, (user) => {
     if (user) {
         console.log("logged in")
         showUsername()
+        loadDogs()
     } else {
         console.log("logged out")
         window.location.href = "/"
@@ -98,6 +100,8 @@ async function addDog() {
     dogNameInput.value = ""
     dogAgeInput.value = null
     dogBreedInput.value = ""
+
+    loadDogs()
 }
 
 
@@ -115,4 +119,22 @@ async function showUsername() {
     } else {
         console.log("No such document!");
     }
+}
+
+
+
+
+async function loadDogs() {
+    const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
+    querySnapshot.forEach((doc) => {
+        // doc.data() is never undefined for query doc snapshots
+        console.log(doc.id, " => ", doc.data());
+        dogsList.innerHTML += `
+        <div class="dog-div">
+            <h2>${doc.get("name")}</h2>
+            <p>Alder: ${doc.get("age")}</p>
+            <p>Rase: ${doc.get("breed")}</p>
+        </div>
+        `
+    });
 }
