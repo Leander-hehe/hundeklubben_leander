@@ -1,0 +1,70 @@
+
+
+
+
+
+
+h1, h2, h3, h4 {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    color: #1a0800;
+}
+
+p {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1a0800;
+}
+
+
+body {
+    background-color: #fff5ee;
+    margin: 0px;
+}
+
+
+input {
+    border: solid brown 2px;
+    border-radius: 6px;
+    padding: 4px;
+    background-color: antiquewhite;
+}
+
+input:hover {
+    background-color: rgb(239, 215, 193);
+}
+
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 6px;
+    background-color: rgb(240, 198, 186);
+}
+
+button:hover {
+    background-color: rgb(220, 161, 144);
+}
+
+main {
+    margin: 12px;
+}
+
+nav {
+    background-color: rgb(206, 134, 132);
+    height: 64px;
+    display: flex;
+    flex-direction: row;
+    justify-content: end;
+    align-items: center;
+    padding: 0px 16px;
+}
+
+.center {
+    justify-self: center;
+}
+
+
+.dog-div {
+    border: solid brown 2px;
+    border-radius: 12px;
+    padding: 16px;
+    background-color: antiquewhite;
+}
