@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hundeklubben</title>
+  </head>
+  <body>
+    <h1 id="username-text"></h1>
+    
+    <button id="sign-out-btn">Logg ut</button>
+
+    <h2>Legg til hund</h2>
+    <div class="add-dog-form">
+        <label for="dog-name-input">Navn:</label><br>
+        <input type="text" id="dog-name-input" name="dog-name-input">
+        <br>
+
+        <label for="dog-age-input">Alder:</label><br>
+        <input type="number" id="dog-age-input" name="dog-age-input">
+        <br>
+
+        <label for="dog-breed-input">Rase:</label><br>
+        <input type="text" id="dog-breed-input" name="dog-breed-input">
+        <br>
+
+        <button type="submit" id="add-dog-btn">Legg til ny hund</button>
+      </div>
+
+    <script type="module" src="/src/user.ts"></script>
+  </body>
+</html>

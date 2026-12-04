@@ -6,12 +6,13 @@ import {
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    onAuthStateChanged,
-    signOut
+    onAuthStateChanged
 } from "firebase/auth";
 
-import { 
-    getFirestore
+import {
+    getFirestore,
+    doc,
+    setDoc
 } from "firebase/firestore";
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -37,21 +38,24 @@ const db = getFirestore(app);
 
 const auth = getAuth(app);
 
+
+
 /* === UI - Elementer */
-const loggedOutView = document.querySelector<HTMLDivElement>("#logged-out-view")
-const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view")
 const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
+const usernameInput = document.querySelector<HTMLInputElement>("#username-input")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
-const signOutBtn = document.querySelector<HTMLButtonElement>("#sign-out-btn")
+
+
+
+let isSigningUp = false;
 
 
 
 /* === Event listeners */
 signInBtn?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
-signOutBtn?.addEventListener("click", authSignOutWithEmail)
 
 
 
@@ -59,14 +63,12 @@ signOutBtn?.addEventListener("click", authSignOutWithEmail)
 
 /* === Run code */
 onAuthStateChanged(auth, (user) => {
-  if (user) {
-    // User is signed in, see docs for a list of available properties
-    // https://firebase.google.com/docs/reference/js/auth.user
-    showLoggedInView()
-  } else {
-    // User is signed out
-    showLoggedOutView()
-  }
+    
+    if (user && !isSigningUp) {
+        // User is signed in, see docs for a list of available properties
+        // https://firebase.google.com/docs/reference/js/auth.user
+        showLoggedInView()
+    }
 });
 
 
@@ -81,30 +83,38 @@ function authSignInWithEmail() {
 
     signInWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
+
             // Signed in 
             const user = userCredential.user;
-            
+
             showLoggedInView()
         })
         .catch((error) => {
             console.error(error.message)
         });
+
 }
 
 
 
-function authRegisterWithEmail() {
+async function authRegisterWithEmail() {
 
+    const username: string = usernameInput.value
     const email: string = emailInput.value
     const password: string = passwordInput.value
 
+    isSigningUp = true
+
     createUserWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
+
             // Signed up 
-            const user = userCredential.user;
+            addUserToDB(username, email)
+
         })
         .catch((error) => {
             console.error(error.message)
+            isSigningUp = false
         });
 
     emailInput.value = ""
@@ -112,12 +122,17 @@ function authRegisterWithEmail() {
 }
 
 
-function authSignOutWithEmail() {
-    signOut(auth).then(() => {
-    // Sign-out successful.
-    }).catch((error) => {
-        console.error(error);
-    });
+
+async function addUserToDB(username: string, email: string) {
+    
+    await setDoc(doc(db, "users", auth.currentUser!.uid), {
+        email: email,
+        username: username,
+        createdAt: new Date(),
+    })
+
+    isSigningUp = false
+    window.location.href = "/user"
 }
 
 
@@ -125,18 +140,7 @@ function authSignOutWithEmail() {
 
 /* == UI-FUNKTIONS */
 function showLoggedInView() {
-    loggedInView.style.display = "flex"
-    loggedOutView.style.display = "none"
-}
-
-function showLoggedOutView() {
-    if (loggedInView) {
-        loggedInView.style.display = "none"
-
-    }
-    if (loggedOutView) {
-        loggedOutView.style.display = "flex"
-    }
+    window.location.href = "/user"
 }
 
 

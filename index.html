@@ -1,16 +1,21 @@
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Firebase authentication</title>
-  </head>
-  <body>
+    <title>Hundeklubben</title>
+</head>
+
+<body>
 
 
-    <section id="logged-out-view">
-      <div class="login-form">
+    <div class="login-form">
+        <label for="username-input">Brukernavn:</label><br>
+        <input type="text" id="username-input" name="username-input">
+        <br>
+
         <label for="email-input">E-post:</label><br>
         <input type="email" id="email-input" name="email-input">
         <br>
@@ -21,17 +26,12 @@
 
         <button id="sign-in-btn">Logg inn</button>
         <button id="register-btn">Registrer deg</button>
-      </div>
-    </section>
+    </div>
 
 
-
-    <section id="logged-in-view">
-      <h1>Du er logget inn!</h1>
-      <button id="sign-out-btn">Logg ut</button>
-    </section>
 
 
     <script type="module" src="/src/main.ts"></script>
-  </body>
+</body>
+
 </html>
