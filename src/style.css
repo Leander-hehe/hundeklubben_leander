@@ -68,3 +68,9 @@ nav {
     padding: 16px;
     background-color: antiquewhite;
 }
+
+#dogs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}

@@ -125,6 +125,8 @@ async function showUsername() {
 
 
 async function loadDogs() {
+    dogsList.innerHTML = ""
+
     const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
     querySnapshot.forEach((doc) => {
         // doc.data() is never undefined for query doc snapshots

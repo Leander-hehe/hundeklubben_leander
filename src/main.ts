@@ -6,7 +6,9 @@ import {
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    onAuthStateChanged
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup
 } from "firebase/auth";
 
 import {
@@ -38,6 +40,9 @@ const db = getFirestore(app);
 
 const auth = getAuth(app);
 
+const googleProvider = new GoogleAuthProvider();
+
+
 
 
 /* === UI - Elementer */
@@ -46,7 +51,7 @@ const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const usernameInput = document.querySelector<HTMLInputElement>("#username-input")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
-
+const signInGoogleBtn = document.querySelector<HTMLButtonElement>("#sign-in-google-btn")
 
 
 let isSigningUp = false;
@@ -56,14 +61,14 @@ let isSigningUp = false;
 /* === Event listeners */
 signInBtn?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
-
+signInGoogleBtn?.addEventListener("click", authSignInWithGoogle)
 
 
 
 
 /* === Run code */
 onAuthStateChanged(auth, (user) => {
-    
+
     if (user && !isSigningUp) {
         // User is signed in, see docs for a list of available properties
         // https://firebase.google.com/docs/reference/js/auth.user
@@ -103,13 +108,26 @@ async function authRegisterWithEmail() {
     const email: string = emailInput.value
     const password: string = passwordInput.value
 
+    if (!username) {
+        alert("Velg brukernavn")
+        return
+    }
+    if (!email) {
+        alert("Velg email")
+        return
+    }
+    if (!password) {
+        alert("Velg passord")
+        return
+    }
+
     isSigningUp = true
 
     createUserWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
 
             // Signed up 
-            addUserToDB(username, email)
+            addUserToDB(username)
 
         })
         .catch((error) => {
@@ -123,10 +141,9 @@ async function authRegisterWithEmail() {
 
 
 
-async function addUserToDB(username: string, email: string) {
-    
+async function addUserToDB(username: string) {
+
     await setDoc(doc(db, "users", auth.currentUser!.uid), {
-        email: email,
         username: username,
         createdAt: new Date(),
     })
@@ -135,6 +152,24 @@ async function addUserToDB(username: string, email: string) {
     window.location.href = "/user"
 }
 
+
+
+
+async function authSignInWithGoogle() {
+    const username: string = usernameInput.value
+
+    if (!username) {
+        alert("Velg brukernavn")
+        return
+    }
+
+    signInWithPopup(auth, googleProvider)
+        .then((result) => {
+            addUserToDB("test")
+        }).catch((error) => {
+            console.error(error)
+        });
+}
 
 
 
