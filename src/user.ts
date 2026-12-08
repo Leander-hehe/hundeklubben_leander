@@ -14,7 +14,9 @@ import {
     getDoc,
     addDoc,
     collection,
-    getDocs
+    getDocs,
+    deleteDoc,
+    updateDoc
 } from "firebase/firestore";
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -46,15 +48,29 @@ const auth = getAuth(app);
 const usernameText = document.querySelector<HTMLHeadingElement>("#username-text")
 const signOutBtn = document.querySelector<HTMLButtonElement>("#sign-out-btn")
 const dogNameInput = document.querySelector<HTMLInputElement>("#dog-name-input")
-const dogAgeInput = document.querySelector<HTMLInputElement>("#dog-age-input")
+const dogBirthInput = document.querySelector<HTMLInputElement>("#dog-birth-input")
 const dogBreedInput = document.querySelector<HTMLInputElement>("#dog-breed-input")
 const addDogBtn = document.querySelector<HTMLButtonElement>("#add-dog-btn")
 const dogsList = document.querySelector<HTMLUListElement>("#dogs-list")
+const editDogForm = document.querySelector<HTMLFormElement>("#edit-dog-form")
+const overlayEl = document.querySelector<HTMLDivElement>("#overlay")
+const finishEditDogBtn = document.querySelector<HTMLButtonElement>("#finish-edit-dog-btn")
+const newDogNameInput = document.querySelector<HTMLInputElement>("#new-dog-name-input")
+const newDogBirthInput = document.querySelector<HTMLInputElement>("#new-dog-birth-input")
+const newDogBreedInput = document.querySelector<HTMLInputElement>("#new-dog-breed-input")
+const closeEditBtn = document.querySelector<HTMLButtonElement>("#close-edit-btn")
 
 
 /* === Event listeners */
 signOutBtn?.addEventListener("click", authSignOutWithEmail)
 addDogBtn?.addEventListener("click", addDog)
+document.body.addEventListener("click", buttonPressed)
+finishEditDogBtn?.addEventListener("click", finishEditDog)
+closeEditBtn?.addEventListener("click", closeEdit)
+
+
+/* === Variables */
+let currentDogId: string | null = null
 
 
 
@@ -88,17 +104,17 @@ function authSignOutWithEmail() {
 
 async function addDog() {
     const dogName: string = dogNameInput.value
-    const dogAge: number = Number(dogAgeInput.value)
+    const dogBirth: Date = new Date(dogBirthInput.value)
     const dogBreed: string = dogBreedInput.value
 
     await addDoc(collection(db, "users", auth.currentUser!.uid, "dogs"), {
         name: dogName,
-        age: dogAge,
+        birthDate: dogBirth,
         breed: dogBreed
     });
 
     dogNameInput.value = ""
-    dogAgeInput.value = null
+    dogBirthInput.value = null
     dogBreedInput.value = ""
 
     loadDogs()
@@ -129,14 +145,95 @@ async function loadDogs() {
 
     const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
     querySnapshot.forEach((doc) => {
-        // doc.data() is never undefined for query doc snapshots
-        console.log(doc.id, " => ", doc.data());
+
+        const birthDate: Date = new Date(doc.get("birthDate"))
+        const birthFormatted: string = birthDate.toLocaleDateString("nb-NO", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+        });
+
         dogsList.innerHTML += `
         <div class="dog-div">
             <h2>${doc.get("name")}</h2>
-            <p>Alder: ${doc.get("age")}</p>
+            <p>Fødtselsdato: ${birthFormatted}</p>
             <p>Rase: ${doc.get("breed")}</p>
+            <button class="edit-dog-btn" data-dog-id="${doc.id}">Rediger</button>
+            <button class="delete-dog-btn" data-dog-id="${doc.id}">Slett</button>
         </div>
         `
     });
+}
+
+
+
+async function buttonPressed(event: PointerEvent) {
+    const targetElement = event.target as HTMLElement;
+    if (targetElement.classList.contains("delete-dog-btn")) {
+        deleteDog(targetElement.getAttribute("data-dog-id"))
+    }
+    if (targetElement.classList.contains("edit-dog-btn")) {
+        editDog(targetElement.getAttribute("data-dog-id"))
+    }
+}
+
+
+function editDog(dogId: string) {
+    currentDogId = dogId
+
+    editDogForm!.style.display = "block";
+    overlayEl!.style.display = "block"
+
+}
+
+async function deleteDog(dogId: string) {
+    await deleteDoc(doc(db, "users", auth.currentUser!.uid, "dogs", dogId));
+
+    loadDogs()
+}
+
+async function finishEditDog(event: PointerEvent) {
+    event.preventDefault()
+
+    if (!currentDogId) {
+        return
+    }
+
+    const dogRef = doc(db, "users", auth.currentUser!.uid, "dogs", currentDogId);
+
+    const updates: Record<string, any> = {};
+    
+    if (newDogNameInput.value.trim()) {
+        updates.name = newDogNameInput.value.trim();
+    }
+
+    if (newDogBreedInput.value.trim()) {
+        updates.breed = newDogBreedInput.value.trim();
+    }
+
+    if (newDogBirthInput.value.trim()) {
+        updates.birthDate = newDogBirthInput.value.trim();
+    }
+
+    if (Object.keys(updates).length > 0) {
+        await updateDoc(dogRef, updates);
+    }
+
+    console.log(updates)
+
+    closeEdit(event)
+
+    loadDogs()
+}
+
+
+function closeEdit(event: PointerEvent) {
+    event.preventDefault()
+
+    editDogForm!.style.display = "none";
+    overlayEl!.style.display = "none"
+
+    newDogNameInput.value = ""
+    newDogBirthInput.value = null
+    newDogBreedInput.value = ""
 }

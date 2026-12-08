@@ -11,6 +11,7 @@
 <body>
     <header>
         <nav>
+            <h2>Hundeklubben</h2>
             <button id="sign-out-btn">Logg ut</button>
         </nav>
     </header>
@@ -24,20 +25,20 @@
         <hr>
         <div class="center">
             <h2>Legg til hund</h2>
-            <div class="add-dog-form">
+            <div id="add-dog-form">
                 <label for="dog-name-input">Navn:</label><br>
                 <input type="text" id="dog-name-input" name="dog-name-input" placeholder="Navn...">
                 <br><br>
 
-                <label for="dog-age-input">Alder:</label><br>
-                <input type="number" id="dog-age-input" name="dog-age-input" placeholder="Velg alder">
+                <label for="dog-birth-input">Fødtselsdato:</label><br>
+                <input type="date" id="dog-birth-input" name="dog-birth-input">
                 <br><br>
 
                 <label for="dog-breed-input">Rase:</label><br>
                 <input type="text" id="dog-breed-input" name="dog-breed-input" placeholder="Rase...">
                 <br><br>
 
-                <button type="submit" id="add-dog-btn">Legg til ny hund</button>
+                <button id="add-dog-btn">Legg til ny hund</button>
             </div>
 
             <br>
@@ -46,6 +47,25 @@
 
         </div>
     </main>
+
+    <div id="overlay"></div>
+    <form id="edit-dog-form">
+        <button id="close-edit-btn">Lukk</button>
+        <h1>Rediger hund</h1>
+        <label for="new-dog-name-input">Navn:</label><br>
+        <input type="text" id="new-dog-name-input" name="new-dog-name-input" placeholder="Navn...">
+        <br><br>
+
+        <label for="new-dog-birth-input">Fødtselsdato:</label><br>
+        <input type="date" id="new-dog-birth-input" name="new-dog-birth-input">
+        <br><br>
+
+        <label for="new-dog-breed-input">Rase:</label><br>
+        <input type="text" id="new-dog-breed-input" name="new-dog-breed-input" placeholder="Rase...">
+        <br><br>
+
+        <button type="submit" id="finish-edit-dog-btn">Endre hund</button>
+    </form>
 
     <script type="module" src="/src/user.ts"></script>
 </body>
