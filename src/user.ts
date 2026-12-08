@@ -107,6 +107,34 @@ async function addDog() {
     const dogBirth: Date = new Date(dogBirthInput.value)
     const dogBreed: string = dogBreedInput.value
 
+    if (!dogName) {
+        alert("Velg navn")
+        return
+    }
+    if (!dogBirth) {
+        alert("Velg fødtselsdato")
+        return
+    }
+    if (!dogBreed) {
+        alert("Velg rase")
+        return
+    }
+
+    const today = new Date();
+
+    // Calculate year difference
+    let dogAge = today.getFullYear() - dogBirth.getFullYear();
+
+    if (dogAge > 50) {
+        alert("Velg realistisk fødtselsdato")
+        return
+    }
+
+    if (dogBirth.toDateString() > today.toDateString()) {
+        alert("Kan ikke velge fødtselsdato i fremtiden")
+        return
+    }
+
     await addDoc(collection(db, "users", auth.currentUser!.uid, "dogs"), {
         name: dogName,
         birthDate: dogBirth,

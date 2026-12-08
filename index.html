@@ -15,11 +15,18 @@
         </nav>
     </header>
     <main>
-        <h2>Logg in</h2>
-        <div class="login-form">
+        <h2 id="log-in-title">Logg in</h2>
+        <h2 id="register-title">Registrer</h2>
+
+        <div id="register-form">
+            
+
             <label for="username-input">Brukernavn:</label><br>
             <input type="text" id="username-input" name="username-input" placeholder="Brukernavn...">
             <br><br>
+        </div>
+
+        <div id="login-form">
 
             <label for="email-input">E-post:</label><br>
             <input type="email" id="email-input" name="email-input" placeholder="E-post...">
@@ -28,11 +35,20 @@
             <label for="password-input">Passord:</label><br>
             <input type="password" name="password-input" id="password-input" placeholder="Passord...">
             <br><br>
-
-            <button id="sign-in-btn">Logg inn</button>
-            <button id="register-btn">Registrer deg</button>
-            <button id="sign-in-google-btn">Logg in med Google</button>
         </div>
+
+        <div id="register-options">
+            <button id="finish-register-btn">Registrer deg</button>
+            <button id="stop-register-btn">Tilbake</button>
+        </div>
+
+        <div id="log-in-options">
+            <button id="sign-in-btn">Logg inn</button>
+            <button id="sign-in-google-btn">Logg in med Google</button>
+            <button id="register-btn">Registrer deg</button>
+        </div>
+
+        
     </main>
 
 

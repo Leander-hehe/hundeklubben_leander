@@ -8,7 +8,8 @@ import {
     signInWithEmailAndPassword,
     onAuthStateChanged,
     GoogleAuthProvider,
-    signInWithPopup
+    signInWithPopup,
+    signOut
 } from "firebase/auth";
 
 import {
@@ -48,11 +49,17 @@ const googleProvider = new GoogleAuthProvider();
 /* === UI - Elementer */
 const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
+const finishRegisterBtn = document.querySelector<HTMLButtonElement>("#finish-register-btn")
 const usernameInput = document.querySelector<HTMLInputElement>("#username-input")
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
 const signInGoogleBtn = document.querySelector<HTMLButtonElement>("#sign-in-google-btn")
-
+const registerForm = document.querySelector<HTMLDivElement>("#register-form")
+const logInOptions = document.querySelector<HTMLDivElement>("#log-in-options")
+const registerOptions = document.querySelector<HTMLDivElement>("#register-options")
+const logInTitle = document.querySelector<HTMLHeadingElement>("#log-in-title")
+const registerTitle = document.querySelector<HTMLHeadingElement>("#register-title")
+const stopRegisterBtn = document.querySelector<HTMLButtonElement>("#stop-register-btn")
 
 let isSigningUp = false;
 
@@ -60,13 +67,18 @@ let isSigningUp = false;
 
 /* === Event listeners */
 signInBtn?.addEventListener("click", authSignInWithEmail)
-registerBtn?.addEventListener("click", authRegisterWithEmail)
+registerBtn?.addEventListener("click", showRegister)
+finishRegisterBtn?.addEventListener("click", authRegisterWithEmail)
 signInGoogleBtn?.addEventListener("click", authSignInWithGoogle)
-
+stopRegisterBtn?.addEventListener("click", stopRegister)
 
 
 
 /* === Run code */
+
+
+
+
 onAuthStateChanged(auth, (user) => {
 
     if (user && !isSigningUp) {
@@ -82,6 +94,15 @@ onAuthStateChanged(auth, (user) => {
 
 /* === Functions */
 function authSignInWithEmail() {
+
+    if (!email) {
+        alert("Velg email")
+        return
+    }
+    if (!password) {
+        alert("Velg passord")
+        return
+    }
 
     const email: string = emailInput.value
     const password: string = passwordInput.value
@@ -110,6 +131,10 @@ async function authRegisterWithEmail() {
 
     if (!username) {
         alert("Velg brukernavn")
+        return
+    }
+    if (username.length < 6) {
+        alert("Brukernavn må være minst 6 tegn")
         return
     }
     if (!email) {
@@ -142,10 +167,12 @@ async function authRegisterWithEmail() {
 
 
 async function addUserToDB(username: string) {
-
+    
     await setDoc(doc(db, "users", auth.currentUser!.uid), {
         username: username,
         createdAt: new Date(),
+    }).catch((error) => {
+        console.error(error.message)
     })
 
     isSigningUp = false
@@ -156,16 +183,22 @@ async function addUserToDB(username: string) {
 
 
 async function authSignInWithGoogle() {
-    const username: string = usernameInput.value
 
-    if (!username) {
-        alert("Velg brukernavn")
-        return
-    }
+    isSigningUp = true
 
     signInWithPopup(auth, googleProvider)
         .then((result) => {
-            addUserToDB("test")
+            if (result.user.displayName) {
+                addUserToDB(result.user.displayName)
+            } else {
+
+                signOut(auth).then(() => {
+                    // Sign-out successful.
+                }).catch((error) => {
+                    console.error(error);
+                });
+            }
+            
         }).catch((error) => {
             console.error(error)
         });
@@ -179,3 +212,18 @@ function showLoggedInView() {
 }
 
 
+function showRegister() {
+    registerForm.style.display = "block"
+    logInOptions.style.display = "none"
+    registerOptions.style.display = "block"
+    logInTitle.style.display = "none"
+    registerTitle.style.display = "block"
+}
+
+function stopRegister() {
+    registerForm.style.display = "none"
+    logInOptions.style.display = "block"
+    registerOptions.style.display = "none"
+    logInTitle.style.display = "block"
+    registerTitle.style.display = "none"
+}

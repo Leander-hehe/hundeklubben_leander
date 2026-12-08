@@ -99,3 +99,8 @@ nav {
     border: solid brown 2px;
     background-color: antiquewhite;
 }
+
+
+#register-form, #register-title, #register-options {
+    display: none;
+}
