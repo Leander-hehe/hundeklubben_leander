@@ -54,19 +54,33 @@
     <form id="edit-dog-form">
         <button id="close-edit-btn">Lukk</button>
         <h1>Rediger hund</h1>
-        <label for="new-dog-name-input">Navn:</label><br>
+
+        <input type="checkbox" id="dog-name-checkbox" name="dog-name-checkbox">
+        <label for="new-dog-name-input">Navn</label><br>
         <input type="text" id="new-dog-name-input" name="new-dog-name-input" placeholder="Navn...">
         <br><br>
 
-        <label for="new-dog-birth-input">Fødtselsdato:</label><br>
+        <input type="checkbox" id="dog-birth-checkbox" name="dog-birth-checkbox">
+        <label for="new-dog-birth-input">Fødtselsdato</label><br>
         <input type="date" id="new-dog-birth-input" name="new-dog-birth-input">
         <br><br>
 
-        <label for="new-dog-breed-input">Rase:</label><br>
+        <input type="checkbox" id="dog-breed-checkbox" name="dog-breed-checkbox">
+        <label for="new-dog-breed-input">Rase</label><br>
         <input type="text" id="new-dog-breed-input" name="new-dog-breed-input" placeholder="Rase...">
         <br><br>
 
         <button type="submit" id="finish-edit-dog-btn">Endre hund</button>
+    </form>
+
+    <form id="delete-dog-form">
+        <button id="close-delete-btn">Lukk</button>
+        <h1>Slett hund?</h1>
+        <p>Dette kan ikke angres</p>
+        <br><br>
+
+        <button type="submit" id="finish-delete-dog-btn">Slett hund</button>
+
     </form>
 
     <script type="module" src="/src/user.ts"></script>

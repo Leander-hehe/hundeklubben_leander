@@ -69,6 +69,12 @@ const newDogNameInput = document.querySelector<HTMLInputElement>("#new-dog-name-
 const newDogBirthInput = document.querySelector<HTMLInputElement>("#new-dog-birth-input")
 const newDogBreedInput = document.querySelector<HTMLInputElement>("#new-dog-breed-input")
 const closeEditBtn = document.querySelector<HTMLButtonElement>("#close-edit-btn")
+const dogNameCheckbox = document.querySelector<HTMLInputElement>("#dog-name-checkbox")
+const dogBirthCheckbox = document.querySelector<HTMLInputElement>("#dog-birth-checkbox")
+const dogBreedCheckbox = document.querySelector<HTMLInputElement>("#dog-breed-checkbox")
+const deleteDogForm = document.querySelector<HTMLFormElement>("#delete-dog-form")
+const finishDeleteDogBtn = document.querySelector<HTMLButtonElement>("#finish-delete-dog-btn")
+const closeDeleteBtn = document.querySelector<HTMLButtonElement>("#close-delete-btn")
 
 const testImageUploadBtn = document.querySelector<HTMLButtonElement>("#test-image-upload-btn")
 const fileInput = document.querySelector<HTMLInputElement>("#file-input")
@@ -80,6 +86,11 @@ document.body.addEventListener("click", buttonPressed)
 finishEditDogBtn?.addEventListener("click", finishEditDog)
 closeEditBtn?.addEventListener("click", closeEdit)
 testImageUploadBtn?.addEventListener("click", uploadTestImage)
+dogNameCheckbox?.addEventListener("change", showNewDogNameInput)
+dogBirthCheckbox?.addEventListener("change", showNewDogBirthInput)
+dogBreedCheckbox?.addEventListener("change", showNewDogBreedInput)
+finishDeleteDogBtn?.addEventListener("click", finishDeleteDog)
+closeDeleteBtn?.addEventListener("click", closeDelete)
 
 /* === Variables */
 let currentDogId: string | null = null
@@ -266,9 +277,23 @@ function editDog(dogId: string) {
 
 }
 
-async function deleteDog(dogId: string) {
-    await deleteDoc(doc(db, "users", auth.currentUser!.uid, "dogs", dogId));
+function deleteDog(dogId: string) {
+    currentDogId = dogId
 
+    deleteDogForm!.style.display = "block";
+    overlayEl!.style.display = "block"
+}
+
+async function finishDeleteDog(event: PointerEvent) {
+    event.preventDefault()
+
+    if (!currentDogId) {
+        return
+    }
+
+    await deleteDoc(doc(db, "users", auth.currentUser!.uid, "dogs", currentDogId));
+
+    closeDelete(event)
     //loadDogs()
 }
 
@@ -283,15 +308,27 @@ async function finishEditDog(event: PointerEvent) {
 
     const updates: Record<string, any> = {};
 
-    if (newDogNameInput.value.trim()) {
-        updates.name = newDogNameInput.value.trim();
+    if (dogNameCheckbox.checked) {
+        if (!newDogNameInput.value) {
+            alert("Velg navn")
+            return
+        }
+        updates.name = newDogNameInput.value;
     }
 
-    if (newDogBreedInput.value.trim()) {
-        updates.breed = newDogBreedInput.value.trim();
+    if (dogBreedCheckbox.checked) {
+        if (!newDogBreedInput.value) {
+            alert("Velg rase")
+            return
+        }
+        updates.breed = newDogBreedInput.value;
     }
 
-    if (newDogBirthInput.value.trim()) {
+    if (dogBirthCheckbox.checked) {
+        if (!newDogBirthInput.value) {
+            alert("Velg fødtselsdato")
+            return
+        }
         updates.birthDate = new Date(newDogBirthInput.value);
         if (!verifyCorrectDate(new Date(newDogBirthInput.value))) {
             return
@@ -301,8 +338,6 @@ async function finishEditDog(event: PointerEvent) {
     if (Object.keys(updates).length > 0) {
         await updateDoc(dogRef, updates);
     }
-
-    console.log(updates)
 
     closeEdit(event)
 
@@ -319,7 +354,23 @@ function closeEdit(event: PointerEvent) {
     newDogNameInput.value = ""
     newDogBirthInput.value = null
     newDogBreedInput.value = ""
+
+    dogNameCheckbox.checked = false
+    dogBirthCheckbox.checked = false
+    dogBreedCheckbox.checked = false
+
+    newDogNameInput.style.display = "none"
+    newDogBirthInput.style.display = "none"
+    newDogBreedInput.style.display = "none"
 }
+
+function closeDelete(event: PointerEvent) {
+    event.preventDefault()
+
+    deleteDogForm!.style.display = "none";
+    overlayEl!.style.display = "none"
+}
+
 
 
 function uploadTestImage() {
@@ -331,4 +382,27 @@ function uploadTestImage() {
     uploadBytes(storageRef, file).then((snapshot) => {
         console.log('Uploaded a blob or file!');
     });
+}
+
+
+function showNewDogNameInput() {
+    if (dogNameCheckbox.checked) {
+        newDogNameInput.style.display = "block"
+    } else {
+        newDogNameInput.style.display = "none"
+    }
+}
+function showNewDogBirthInput() {
+    if (dogBirthCheckbox.checked) {
+        newDogBirthInput.style.display = "block"
+    } else {
+        newDogBirthInput.style.display = "none"
+    }
+}
+function showNewDogBreedInput() {
+    if (dogBreedCheckbox.checked) {
+        newDogBreedInput.style.display = "block"
+    } else {
+        newDogBreedInput.style.display = "none"
+    }
 }

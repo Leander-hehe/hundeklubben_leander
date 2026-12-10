@@ -86,7 +86,7 @@ nav {
     z-index: 999;
 }
 
-#edit-dog-form {
+#edit-dog-form, #delete-dog-form {
     display: none;
     position: fixed;
     top: 50%;
@@ -102,5 +102,9 @@ nav {
 
 
 #register-form, #register-title, #register-options {
+    display: none;
+}
+
+#new-dog-name-input, #new-dog-birth-input, #new-dog-breed-input {
     display: none;
 }
