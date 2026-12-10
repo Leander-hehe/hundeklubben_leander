@@ -157,18 +157,7 @@ async function addDog() {
         return
     }
 
-    const today = new Date();
-
-    // Calculate year difference
-    let dogAge = today.getFullYear() - dogBirth.getFullYear();
-
-    if (dogAge > 50) {
-        alert("Velg realistisk fødtselsdato")
-        return
-    }
-
-    if (dogBirth.toDateString() > today.toDateString()) {
-        alert("Kan ikke velge fødtselsdato i fremtiden")
+    if (!verifyCorrectDate(dogBirth)) {
         return
     }
 
@@ -183,6 +172,27 @@ async function addDog() {
     dogBreedInput.value = ""
 
     //loadDogs()
+}
+
+
+
+function verifyCorrectDate(date: Date): boolean {
+    const today = new Date();
+
+    if (date > today) {
+        alert("Kan ikke velge fødtselsdato i fremtiden")
+        return false
+    }
+
+    // Calculate year difference
+    let age = today.getFullYear() - date.getFullYear();
+
+    if (age > 50) {
+        alert("Velg realistisk fødtselsdato")
+        return false
+    }
+
+    return true
 }
 
 
@@ -282,7 +292,10 @@ async function finishEditDog(event: PointerEvent) {
     }
 
     if (newDogBirthInput.value.trim()) {
-        updates.birthDate = newDogBirthInput.value.trim();
+        updates.birthDate = new Date(newDogBirthInput.value);
+        if (!verifyCorrectDate(new Date(newDogBirthInput.value))) {
+            return
+        }
     }
 
     if (Object.keys(updates).length > 0) {
