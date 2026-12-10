@@ -16,8 +16,16 @@ import {
     collection,
     getDocs,
     deleteDoc,
-    updateDoc
+    updateDoc,
+    onSnapshot,
+    query
 } from "firebase/firestore";
+
+import {
+    getStorage,
+    ref,
+    uploadBytes
+} from "firebase/storage";
 
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -42,6 +50,8 @@ const db = getFirestore(app);
 
 const auth = getAuth(app);
 
+const storage = getStorage();
+
 
 
 /* === UI - Elementer */
@@ -60,6 +70,8 @@ const newDogBirthInput = document.querySelector<HTMLInputElement>("#new-dog-birt
 const newDogBreedInput = document.querySelector<HTMLInputElement>("#new-dog-breed-input")
 const closeEditBtn = document.querySelector<HTMLButtonElement>("#close-edit-btn")
 
+const testImageUploadBtn = document.querySelector<HTMLButtonElement>("#test-image-upload-btn")
+const fileInput = document.querySelector<HTMLInputElement>("#file-input")
 
 /* === Event listeners */
 signOutBtn?.addEventListener("click", authSignOutWithEmail)
@@ -67,7 +79,7 @@ addDogBtn?.addEventListener("click", addDog)
 document.body.addEventListener("click", buttonPressed)
 finishEditDogBtn?.addEventListener("click", finishEditDog)
 closeEditBtn?.addEventListener("click", closeEdit)
-
+testImageUploadBtn?.addEventListener("click", uploadTestImage)
 
 /* === Variables */
 let currentDogId: string | null = null
@@ -79,12 +91,37 @@ onAuthStateChanged(auth, (user) => {
     if (user) {
         console.log("logged in")
         showUsername()
+        snapshots()
         loadDogs()
     } else {
         console.log("logged out")
         window.location.href = "/"
     }
 });
+
+
+
+async function snapshots() {
+    const unsub = onSnapshot(doc(db, "users", auth.currentUser!.uid), (doc) => {
+        console.log("Current data: ", doc.data());
+        loadDogs()
+    },
+        (error) => {
+            alert(error.message)
+        });
+
+
+
+    const q = query(collection(db, "users", auth.currentUser!.uid, "dogs"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+
+        loadDogs()
+    },
+        (error) => {
+            alert(error.message)
+        });
+
+}
 
 
 
@@ -145,8 +182,9 @@ async function addDog() {
     dogBirthInput.value = null
     dogBreedInput.value = ""
 
-    loadDogs()
+    //loadDogs()
 }
+
 
 
 /* == UI-FUNKTIONS */
@@ -169,19 +207,21 @@ async function showUsername() {
 
 
 async function loadDogs() {
-    dogsList.innerHTML = ""
-
+    let newHTML = ""
+    
     const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
     querySnapshot.forEach((doc) => {
 
-        const birthDate: Date = new Date(doc.get("birthDate"))
+        const birthTimestamp = doc.get("birthDate");
+        const birthDate: Date = birthTimestamp.toDate();
+
         const birthFormatted: string = birthDate.toLocaleDateString("nb-NO", {
             year: "numeric",
             month: "long",
             day: "numeric",
         });
 
-        dogsList.innerHTML += `
+        newHTML += `
         <div class="dog-div">
             <h2>${doc.get("name")}</h2>
             <p>Fødtselsdato: ${birthFormatted}</p>
@@ -191,6 +231,8 @@ async function loadDogs() {
         </div>
         `
     });
+
+    dogsList.innerHTML = newHTML
 }
 
 
@@ -217,7 +259,7 @@ function editDog(dogId: string) {
 async function deleteDog(dogId: string) {
     await deleteDoc(doc(db, "users", auth.currentUser!.uid, "dogs", dogId));
 
-    loadDogs()
+    //loadDogs()
 }
 
 async function finishEditDog(event: PointerEvent) {
@@ -230,7 +272,7 @@ async function finishEditDog(event: PointerEvent) {
     const dogRef = doc(db, "users", auth.currentUser!.uid, "dogs", currentDogId);
 
     const updates: Record<string, any> = {};
-    
+
     if (newDogNameInput.value.trim()) {
         updates.name = newDogNameInput.value.trim();
     }
@@ -251,7 +293,7 @@ async function finishEditDog(event: PointerEvent) {
 
     closeEdit(event)
 
-    loadDogs()
+    //loadDogs()
 }
 
 
@@ -264,4 +306,16 @@ function closeEdit(event: PointerEvent) {
     newDogNameInput.value = ""
     newDogBirthInput.value = null
     newDogBreedInput.value = ""
+}
+
+
+function uploadTestImage() {
+    const storageRef = ref(storage, 'some-child');
+
+    const file = fileInput.files[0]
+
+    // 'file' comes from the Blob or File API
+    uploadBytes(storageRef, file).then((snapshot) => {
+        console.log('Uploaded a blob or file!');
+    });
 }

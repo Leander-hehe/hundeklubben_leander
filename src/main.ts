@@ -95,6 +95,9 @@ onAuthStateChanged(auth, (user) => {
 /* === Functions */
 function authSignInWithEmail() {
 
+    const email: string = emailInput.value
+    const password: string = passwordInput.value
+
     if (!email) {
         alert("Velg email")
         return
@@ -104,16 +107,9 @@ function authSignInWithEmail() {
         return
     }
 
-    const email: string = emailInput.value
-    const password: string = passwordInput.value
-
     signInWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
 
-            // Signed in 
-            const user = userCredential.user;
-
-            showLoggedInView()
         })
         .catch((error) => {
             console.error(error.message)
