@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users
+    match /users/{userId} {
+      // Allow reading all user info if they are logged in
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Allow creating the username, not updating or deleting it, and not allowing to change createdAt
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'username'
+        ]);
+
+      // Dogs
+      match /dogs/{dogId} {
+
+        // Allow reading all fields
+        allow read: if request.auth != null && request.auth.uid == userId;
+
+        // Allows creating and updating birthDate, breed, image and name
+        allow create, update: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly([
+            'birthDate',
+            'breed',
+            'image',
+            'name'
+          ]);
+      }
+    }    
+  }
+}

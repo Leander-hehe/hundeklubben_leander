@@ -18,14 +18,9 @@ import {
     deleteDoc,
     updateDoc,
     onSnapshot,
-    query
+    query,
+    setDoc
 } from "firebase/firestore";
-
-import {
-    getStorage,
-    ref,
-    uploadBytes
-} from "firebase/storage";
 
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -50,8 +45,6 @@ const db = getFirestore(app);
 
 const auth = getAuth(app);
 
-const storage = getStorage();
-
 
 
 /* === UI - Elementer */
@@ -75,9 +68,9 @@ const dogBreedCheckbox = document.querySelector<HTMLInputElement>("#dog-breed-ch
 const deleteDogForm = document.querySelector<HTMLFormElement>("#delete-dog-form")
 const finishDeleteDogBtn = document.querySelector<HTMLButtonElement>("#finish-delete-dog-btn")
 const closeDeleteBtn = document.querySelector<HTMLButtonElement>("#close-delete-btn")
-
-const testImageUploadBtn = document.querySelector<HTMLButtonElement>("#test-image-upload-btn")
-const fileInput = document.querySelector<HTMLInputElement>("#file-input")
+const dogImageInput = document.querySelector<HTMLInputElement>("#dog-image-input")
+const dogImageCheckbox = document.querySelector<HTMLInputElement>("#dog-image-checkbox")
+const newDogImageInput = document.querySelector<HTMLInputElement>("#new-dog-image-input")
 
 /* === Event listeners */
 signOutBtn?.addEventListener("click", authSignOutWithEmail)
@@ -85,12 +78,12 @@ addDogBtn?.addEventListener("click", addDog)
 document.body.addEventListener("click", buttonPressed)
 finishEditDogBtn?.addEventListener("click", finishEditDog)
 closeEditBtn?.addEventListener("click", closeEdit)
-testImageUploadBtn?.addEventListener("click", uploadTestImage)
 dogNameCheckbox?.addEventListener("change", showNewDogNameInput)
 dogBirthCheckbox?.addEventListener("change", showNewDogBirthInput)
 dogBreedCheckbox?.addEventListener("change", showNewDogBreedInput)
 finishDeleteDogBtn?.addEventListener("click", finishDeleteDog)
 closeDeleteBtn?.addEventListener("click", closeDelete)
+dogImageCheckbox?.addEventListener("change", showNewDogImageInput)
 
 /* === Variables */
 let currentDogId: string | null = null
@@ -112,32 +105,6 @@ onAuthStateChanged(auth, (user) => {
 
 
 
-async function snapshots() {
-    const unsub = onSnapshot(doc(db, "users", auth.currentUser!.uid), (doc) => {
-        console.log("Current data: ", doc.data());
-        loadDogs()
-    },
-        (error) => {
-            alert(error.message)
-        });
-
-
-
-    const q = query(collection(db, "users", auth.currentUser!.uid, "dogs"));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-
-        loadDogs()
-    },
-        (error) => {
-            alert(error.message)
-        });
-
-}
-
-
-
-
-
 
 /* === Functions */
 function authSignOutWithEmail() {
@@ -150,10 +117,102 @@ function authSignOutWithEmail() {
 
 
 
+async function snapshots() {
+    onSnapshot(doc(db, "users", auth.currentUser!.uid), (doc) => {
+        loadDogs()
+    },
+        (error) => {
+            alert(error.message)
+        });
+
+
+
+    const q = query(collection(db, "users", auth.currentUser!.uid, "dogs"));
+    onSnapshot(q, (querySnapshot) => {
+
+        loadDogs()
+    },
+        (error) => {
+            alert(error.message)
+        });
+
+}
+
+
+
+function readImage(file: File) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+            const base64String = e.target.result
+                .replace('data:', '')
+                .replace(/^.+,/, '');
+
+            resolve(base64String);
+        };
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+    });
+}
+
+
+
+
+
+async function loadDogs() {
+    let newHTML = ""
+
+    const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
+    querySnapshot.forEach((document) => {
+
+        const birthTimestamp = document.get("birthDate");
+        const birthDate: Date = birthTimestamp.toDate();
+
+        const birthFormatted: string = birthDate.toLocaleDateString("nb-NO", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+        });
+
+        newHTML += `<div class="dog-div">
+            <h2>${document.get("name")}</h2>
+            <p>Fødtselsdato: ${birthFormatted}</p>
+            <p>Rase: ${document.get("breed")}</p>
+            
+        `
+        if (document.get("image")) {
+            newHTML += setDogImage(document.get("image"))
+        }
+
+        newHTML += `<br>
+            <button class="edit-dog-btn" data-dog-id="${document.id}">Rediger</button>
+            <button class="delete-dog-btn" data-dog-id="${document.id}">Slett</button>
+        </div>`
+    });
+
+    dogsList.innerHTML = newHTML
+}
+
+
+
+
 async function addDog() {
     const dogName: string = dogNameInput.value
     const dogBirth: Date = new Date(dogBirthInput.value)
     const dogBreed: string = dogBreedInput.value
+
+
+
+    let imageText = ""
+
+    if (dogImageInput && dogImageInput.files && dogImageInput.files[0]) {
+        imageText = await readImage(dogImageInput.files[0])
+    }
+
+
 
     if (!dogName) {
         alert("Velg navn")
@@ -172,17 +231,19 @@ async function addDog() {
         return
     }
 
+
     await addDoc(collection(db, "users", auth.currentUser!.uid, "dogs"), {
         name: dogName,
         birthDate: dogBirth,
-        breed: dogBreed
+        breed: dogBreed,
+        image: imageText
     });
 
     dogNameInput.value = ""
-    dogBirthInput.value = null
+    dogBirthInput.value = ""
     dogBreedInput.value = ""
+    dogImageInput.value = ""
 
-    //loadDogs()
 }
 
 
@@ -208,52 +269,9 @@ function verifyCorrectDate(date: Date): boolean {
 
 
 
-/* == UI-FUNKTIONS */
-async function showUsername() {
-    // Path to the user in the database
-    const docRef = doc(db, "users", auth.currentUser!.uid)
+function setDogImage(imageText: string) {
 
-    // Get data from firestore
-    const docSnap = await getDoc(docRef);
-
-    if (docSnap.exists()) {
-        usernameText.textContent = docSnap.data().username
-
-    } else {
-        console.log("No such document!");
-    }
-}
-
-
-
-
-async function loadDogs() {
-    let newHTML = ""
-    
-    const querySnapshot = await getDocs(collection(db, "users", auth.currentUser!.uid, "dogs"));
-    querySnapshot.forEach((doc) => {
-
-        const birthTimestamp = doc.get("birthDate");
-        const birthDate: Date = birthTimestamp.toDate();
-
-        const birthFormatted: string = birthDate.toLocaleDateString("nb-NO", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        });
-
-        newHTML += `
-        <div class="dog-div">
-            <h2>${doc.get("name")}</h2>
-            <p>Fødtselsdato: ${birthFormatted}</p>
-            <p>Rase: ${doc.get("breed")}</p>
-            <button class="edit-dog-btn" data-dog-id="${doc.id}">Rediger</button>
-            <button class="delete-dog-btn" data-dog-id="${doc.id}">Slett</button>
-        </div>
-        `
-    });
-
-    dogsList.innerHTML = newHTML
+    return `<img src="${"data:image/png;base64," + imageText}">`
 }
 
 
@@ -267,6 +285,7 @@ async function buttonPressed(event: PointerEvent) {
         editDog(targetElement.getAttribute("data-dog-id"))
     }
 }
+
 
 
 function editDog(dogId: string) {
@@ -294,7 +313,7 @@ async function finishDeleteDog(event: PointerEvent) {
     await deleteDoc(doc(db, "users", auth.currentUser!.uid, "dogs", currentDogId));
 
     closeDelete(event)
-    //loadDogs()
+
 }
 
 async function finishEditDog(event: PointerEvent) {
@@ -335,14 +354,27 @@ async function finishEditDog(event: PointerEvent) {
         }
     }
 
+    if (dogImageCheckbox.checked) {
+        if (!newDogImageInput.value) {
+            alert("Velg bilde")
+            return
+        }
+        let imageText = ""
+
+        if (newDogImageInput && newDogImageInput.files && newDogImageInput.files[0]) {
+            imageText = await readImage(newDogImageInput.files[0])
+        }
+        updates.image = imageText;
+    }
+
     if (Object.keys(updates).length > 0) {
         await updateDoc(dogRef, updates);
     }
 
     closeEdit(event)
 
-    //loadDogs()
 }
+
 
 
 function closeEdit(event: PointerEvent) {
@@ -364,6 +396,8 @@ function closeEdit(event: PointerEvent) {
     newDogBreedInput.style.display = "none"
 }
 
+
+
 function closeDelete(event: PointerEvent) {
     event.preventDefault()
 
@@ -373,16 +407,20 @@ function closeDelete(event: PointerEvent) {
 
 
 
-function uploadTestImage() {
-    const storageRef = ref(storage, 'some-child');
+async function showUsername() {
+    // Path to the user in the database
+    const docRef = doc(db, "users", auth.currentUser!.uid)
 
-    const file = fileInput.files[0]
+    // Get data from firestore
+    const docSnap = await getDoc(docRef);
 
-    // 'file' comes from the Blob or File API
-    uploadBytes(storageRef, file).then((snapshot) => {
-        console.log('Uploaded a blob or file!');
-    });
+    if (docSnap.exists()) {
+        usernameText.textContent = docSnap.data().username
+
+    }
 }
+
+
 
 
 function showNewDogNameInput() {
@@ -406,3 +444,11 @@ function showNewDogBreedInput() {
         newDogBreedInput.style.display = "none"
     }
 }
+function showNewDogImageInput() {
+    if (dogImageCheckbox.checked) {
+        newDogImageInput.style.display = "block"
+    } else {
+        newDogImageInput.style.display = "none"
+    }
+}
+

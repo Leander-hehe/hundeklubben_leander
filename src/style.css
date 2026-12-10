@@ -69,6 +69,10 @@ nav {
     background-color: antiquewhite;
 }
 
+.dog-div > img {
+    width: 400px;
+}
+
 #dogs-list {
     display: flex;
     flex-direction: column;
@@ -105,6 +109,6 @@ nav {
     display: none;
 }
 
-#new-dog-name-input, #new-dog-birth-input, #new-dog-breed-input {
+#new-dog-name-input, #new-dog-birth-input, #new-dog-breed-input, #new-dog-image-input {
     display: none;
 }

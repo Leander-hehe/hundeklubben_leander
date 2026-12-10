@@ -23,21 +23,24 @@
         <br>
         <br>
         <hr>
-        <input type="file" id="file-input" accept=".jpg" />
-        <button id="test-image-upload-btn">Upload image</button>
+
         <div class="center">
             <h2>Legg til hund</h2>
             <div id="add-dog-form">
-                <label for="dog-name-input">Navn:</label><br>
+                <label for="dog-name-input">Navn</label><br>
                 <input type="text" id="dog-name-input" name="dog-name-input" placeholder="Navn...">
                 <br><br>
 
-                <label for="dog-birth-input">Fødtselsdato:</label><br>
+                <label for="dog-birth-input">Fødtselsdato</label><br>
                 <input type="date" id="dog-birth-input" name="dog-birth-input">
                 <br><br>
 
-                <label for="dog-breed-input">Rase:</label><br>
+                <label for="dog-breed-input">Rase</label><br>
                 <input type="text" id="dog-breed-input" name="dog-breed-input" placeholder="Rase...">
+                <br><br>
+
+                <label for="dog-image-input">Bilde (Valgfri)</label><br>
+                <input type="file" id="dog-image-input" name="dog-image-input" accept=".jpg">
                 <br><br>
 
                 <button id="add-dog-btn">Legg til ny hund</button>
@@ -68,6 +71,11 @@
         <input type="checkbox" id="dog-breed-checkbox" name="dog-breed-checkbox">
         <label for="new-dog-breed-input">Rase</label><br>
         <input type="text" id="new-dog-breed-input" name="new-dog-breed-input" placeholder="Rase...">
+        <br><br>
+
+        <input type="checkbox" id="dog-image-checkbox" name="dog-image-checkbox">
+        <label for="new-dog-image-input">Bilde</label><br>
+        <input type="file" id="new-dog-image-input" name="new-dog-image-input" accept=".jpg">
         <br><br>
 
         <button type="submit" id="finish-edit-dog-btn">Endre hund</button>
