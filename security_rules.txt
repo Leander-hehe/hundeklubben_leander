@@ -12,7 +12,8 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly([
-          'username'
+          'username',
+          'createdAt'
         ]);
 
       // Dogs
