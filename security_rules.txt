@@ -30,6 +30,16 @@ service cloud.firestore {
             'image',
             'name'
           ]);
+
+        // Allows creating and updating birthDate, breed, image and name
+        allow delete: if request.auth != null
+          && request.auth.uid == userId
+          && resource.data.keys().hasOnly([
+            'birthDate',
+            'breed',
+            'image',
+            'name'
+          ]);
       }
     }    
   }
